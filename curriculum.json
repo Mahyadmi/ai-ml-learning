@@ -1,0 +1,320 @@
+{
+  "repo": "ai-ml-learning",
+  "title": "AI & Machine Learning",
+  "brand": "AI & ML",
+  "intro": "Build and evaluate models from small datasets, then design a retrieval assistant with clear limits and measurable tests.",
+  "weeks": [
+    {
+      "week": 1,
+      "title": "Learning from examples",
+      "slug": "week-01-learning-from-examples",
+      "skills": [
+        {
+          "name": "Feature",
+          "definition": "An input available when a prediction is requested.",
+          "example": "The product name supplied when a support ticket opens"
+        },
+        {
+          "name": "Target",
+          "definition": "The value a supervised model is trained to predict.",
+          "example": "Whether the final reviewer labels the ticket urgent"
+        },
+        {
+          "name": "Baseline",
+          "definition": "A simple reference prediction used to judge additional complexity.",
+          "example": "A rule that assigns every ticket to the routine queue"
+        }
+      ],
+      "case": "Of 200 support tickets, 180 are routine. A classifier achieves 89% accuracy.",
+      "diagnosis": "Always predicting routine already achieves 90%. Accuracy alone hides performance on urgent cases.",
+      "task": "Define a target, three legitimate inputs and a baseline for ticket routing.",
+      "solution": "Predict urgency from opening text, product and reported impact. Compare with the routine-only rule and measure missed urgent tickets."
+    },
+    {
+      "week": 2,
+      "title": "Preparing datasets",
+      "slug": "week-02-preparing-datasets",
+      "skills": [
+        {
+          "name": "Missing value",
+          "definition": "An unobserved field that may differ from a recorded zero.",
+          "example": "One row has a blank price despite a recorded product"
+        },
+        {
+          "name": "Imputation",
+          "definition": "Replacing a missing observation using a documented rule.",
+          "example": "Replace an absent price using a training-set median"
+        },
+        {
+          "name": "Scaling",
+          "definition": "Transforming numeric features to comparable ranges using training statistics.",
+          "example": "Use the training mean and spread to standardise new prices"
+        }
+      ],
+      "case": "Prices are 10, 12, 14, 500 and one missing value.",
+      "diagnosis": "The mean is pulled towards 500. A median-based replacement is more robust if the gap is appropriate to fill.",
+      "task": "Calculate the observed median and explain where to fit the replacement rule.",
+      "solution": "The median is 13. Fit on training data and reuse that value for validation. Investigate whether missingness itself carries information."
+    },
+    {
+      "week": 3,
+      "title": "Python and evaluation splits",
+      "slug": "week-03-python-and-evaluation-splits",
+      "skills": [
+        {
+          "name": "Training set",
+          "definition": "Records used to fit model parameters.",
+          "example": "Rows used by Python to fit the coefficients"
+        },
+        {
+          "name": "Validation set",
+          "definition": "Examples used to compare choices during development.",
+          "example": "A later period used to choose between two models"
+        },
+        {
+          "name": "Data leakage",
+          "definition": "Using information unavailable at prediction time or allowing evaluation data into fitting.",
+          "example": "A resolution note reveals the correct label before the model predicts"
+        }
+      ],
+      "case": "A ticket classifier uses the final resolution note as an input. It performs almost perfectly offline.",
+      "diagnosis": "The note exists only after resolution. Removing it restores the correct prediction boundary.",
+      "task": "Sketch a Python split for 1,000 chronologically ordered tickets with a final untouched period.",
+      "solution": "Use train = rows[:700], validation = rows[700:850] and test = rows[850:]. Remove future-only fields and inspect users duplicated across periods."
+    },
+    {
+      "week": 4,
+      "title": "Regression errors",
+      "slug": "week-04-regression-errors",
+      "skills": [
+        {
+          "name": "Residual",
+          "definition": "Observed value minus the predicted value.",
+          "example": "An actual 10 minutes minus a forecast of 12 gives −2"
+        },
+        {
+          "name": "Mean absolute error",
+          "definition": "Average magnitude of prediction errors in the original units.",
+          "example": "Three absolute misses of 2, 2 and 6 average 3.33"
+        },
+        {
+          "name": "Squared error",
+          "definition": "The square of a residual, giving larger misses more weight.",
+          "example": "A six-minute miss contributes 36 to the squared total"
+        }
+      ],
+      "case": "Actual durations are 10, 20 and 30 minutes. Predictions are 12, 18 and 36.",
+      "diagnosis": "Residuals are −2, 2 and −6. The last case contributes 36 of the 44 squared-error units.",
+      "task": "Calculate MAE and compare with predicting 20 minutes every time.",
+      "solution": "Model MAE is 10/3 or 3.33 minutes. The constant baseline gives 20/3 or 6.67. Check performance on a larger independent period."
+    },
+    {
+      "week": 5,
+      "title": "Classification trade-offs",
+      "slug": "week-05-classification-trade-offs",
+      "skills": [
+        {
+          "name": "Precision",
+          "definition": "Fraction of predicted positives that are genuinely positive.",
+          "example": "Of all tickets flagged for review, how many deserved it?"
+        },
+        {
+          "name": "Recall",
+          "definition": "Fraction of actual positives correctly identified.",
+          "example": "Of all genuinely urgent tickets, how many were caught?"
+        },
+        {
+          "name": "Decision threshold",
+          "definition": "Score boundary used to choose an action.",
+          "example": "Send a case for review when its score reaches 0.7"
+        }
+      ],
+      "case": "A review model flags 50 records. Forty are genuine and another ten genuine cases are missed.",
+      "diagnosis": "Precision is 40/50. Recall is also 40/50 here, but the denominators describe different groups.",
+      "task": "Lowering the threshold adds five genuine cases and 15 false alarms. Recalculate both measures.",
+      "solution": "Precision becomes 45/70 or 64.3%. Recall becomes 45/50 or 90%. Compare the additional review cost with the five recovered cases."
+    },
+    {
+      "week": 6,
+      "title": "Model complexity",
+      "slug": "week-06-model-complexity",
+      "skills": [
+        {
+          "name": "Overfitting",
+          "definition": "Learning training-specific patterns that fail on unseen examples.",
+          "example": "A model memorises individual training IDs and fails on new customers"
+        },
+        {
+          "name": "Regularisation",
+          "definition": "A constraint or penalty discouraging excessive model complexity.",
+          "example": "A penalty discourages very large fitted coefficients"
+        },
+        {
+          "name": "Cross-validation",
+          "definition": "Repeated fitting and evaluation across suitable partitions of data.",
+          "example": "Compare performance over several held-out customer groups"
+        }
+      ],
+      "case": "A deep tree scores 100% in training and 70% in validation. A shallower tree scores 88% and 83%.",
+      "diagnosis": "The smaller training gap and higher validation score favour the shallow tree under this split.",
+      "task": "Design a comparison that respects repeated records from one customer.",
+      "solution": "Keep each customer within one fold, apply identical preprocessing and compare fold averages and variation. Reserve the final test set until selection ends."
+    },
+    {
+      "week": 7,
+      "title": "Neural networks",
+      "slug": "week-07-neural-networks",
+      "skills": [
+        {
+          "name": "Activation",
+          "definition": "A transformation applied to a unit’s weighted input.",
+          "example": "ReLU maps a weighted input of −0.5 to zero"
+        },
+        {
+          "name": "Loss function",
+          "definition": "A numerical objective to minimise during training.",
+          "example": "A squared penalty quantifies distance from the desired output"
+        },
+        {
+          "name": "Learning rate",
+          "definition": "Step-size parameter controlling gradient updates.",
+          "example": "A multiplier of 0.001 controls the size of a gradient step"
+        }
+      ],
+      "case": "A unit receives inputs 2 and 3, weights 1 and −1 and bias 0.5.",
+      "diagnosis": "The weighted total is −0.5. ReLU clips negative totals to zero.",
+      "task": "Change the bias to 2, calculate ReLU and the squared loss against target 3.",
+      "solution": "The new total is 1 and the activation is 1. Squared loss is 4. One example cannot establish generalisation."
+    },
+    {
+      "week": 8,
+      "title": "Language models",
+      "slug": "week-08-language-models",
+      "skills": [
+        {
+          "name": "Token",
+          "definition": "A unit of encoded text that can be smaller than a word.",
+          "example": "A single long word is represented by several encoded pieces"
+        },
+        {
+          "name": "Context window",
+          "definition": "Capacity available for supplied context and generated tokens under the model’s limits.",
+          "example": "The combined request and response must fit a specified capacity"
+        },
+        {
+          "name": "Prompt",
+          "definition": "A request and supporting instructions or examples supplied to a model.",
+          "example": "The user asks for a short summary with two cited examples"
+        }
+      ],
+      "case": "A fictional 8,000-token budget contains 1,000 instruction tokens and 6,500 document tokens.",
+      "diagnosis": "Only 500 remain under the shared budget assumption. A requested 1,500-token answer would not fit.",
+      "task": "Design a budget with 1,500 tokens reserved for the answer and 500 for overhead.",
+      "solution": "Keep 1,000 instruction tokens and at most 5,000 document tokens. Select relevant passages and check the actual model limits."
+    },
+    {
+      "week": 9,
+      "title": "Embeddings and retrieval",
+      "slug": "week-09-embeddings-and-retrieval",
+      "skills": [
+        {
+          "name": "Embedding",
+          "definition": "A vector representation of an item in a learnt space.",
+          "example": "A passage becomes an ordered list of floating-point coordinates"
+        },
+        {
+          "name": "Cosine similarity",
+          "definition": "The normalised dot product comparing vector direction.",
+          "example": "Two vectors pointing in the same direction score one even at different lengths"
+        },
+        {
+          "name": "Top-k retrieval",
+          "definition": "Selecting the highest-ranked k candidates for a query.",
+          "example": "A search step returns only the three highest-ranked passages"
+        }
+      ],
+      "case": "Three passages score 0.82, 0.91 and 0.60. Only the first contains the current policy.",
+      "diagnosis": "The highest similarity is not proof of correctness. Check source date and authority alongside relevance.",
+      "task": "Rank the passages and decide whether top one or top two includes the answer.",
+      "solution": "Top one retrieves the second passage only. Top two also includes the first. Evaluate whether a freshness filter improves retrieval on other questions."
+    },
+    {
+      "week": 10,
+      "title": "Retrieval-augmented generation",
+      "slug": "week-10-retrieval-augmented-generation",
+      "skills": [
+        {
+          "name": "Chunk",
+          "definition": "A passage indexed as an individual retrieval unit.",
+          "example": "One indexed handbook section holds a single cancellation rule"
+        },
+        {
+          "name": "Grounding",
+          "definition": "Supporting generated claims with supplied evidence.",
+          "example": "The answer ties the deadline to the relevant policy sentence"
+        },
+        {
+          "name": "Abstention",
+          "definition": "Declining to answer when available evidence is insufficient.",
+          "example": "The assistant states that no deadline appears in the supplied text"
+        }
+      ],
+      "case": "A handbook assistant cites a paragraph that contains the topic but omits the requested deadline.",
+      "diagnosis": "A related citation does not support the deadline. Retrieve adjacent sections and check for explicit evidence.",
+      "task": "Design a three-question test covering supported, outdated and missing evidence.",
+      "solution": "Require a cited deadline for supported evidence, prefer the current version when records conflict and report missing evidence without inventing a date."
+    },
+    {
+      "week": 11,
+      "title": "APIs and tool-using agents",
+      "slug": "week-11-apis-and-tool-using-agents",
+      "skills": [
+        {
+          "name": "Tool schema",
+          "definition": "A contract describing an operation and its allowed arguments.",
+          "example": "The booking operation requires an integer party size and a date"
+        },
+        {
+          "name": "Idempotency key",
+          "definition": "A stable request identifier used to prevent duplicate business effects.",
+          "example": "The same request reference accompanies a retry after a timeout"
+        },
+        {
+          "name": "Approval gate",
+          "definition": "A pause for an authorised decision before a consequential operation.",
+          "example": "The user must confirm the proposed purchase before submission"
+        }
+      ],
+      "case": "A booking tool times out after the server accepts the request.",
+      "diagnosis": "A retry with a new identity could create a second booking. Query the existing operation before another attempt.",
+      "task": "Draw an agent workflow for proposing and confirming a booking once.",
+      "solution": "Validate dates and user scope, show the proposed booking, require confirmation and submit with a stable key. Recover the original result after an ambiguous failure."
+    },
+    {
+      "week": 12,
+      "title": "AI evaluation project",
+      "slug": "week-12-ai-evaluation-project",
+      "skills": [
+        {
+          "name": "Evaluation set",
+          "definition": "A maintained collection of representative inputs and expected outcomes.",
+          "example": "A fixed set of questions includes the expected evidence and correct responses"
+        },
+        {
+          "name": "Drift",
+          "definition": "A change in inputs or their relationship to the target over time.",
+          "example": "A new product changes the distribution of support topics"
+        },
+        {
+          "name": "Fallback",
+          "definition": "A predefined alternative when the model cannot serve safely or reliably.",
+          "example": "Unsupported questions go to a human specialist"
+        }
+      ],
+      "case": "A help assistant answers 85 of 100 questions correctly. All 15 failures involve a newly added product.",
+      "diagnosis": "Aggregate performance hides the new segment. Check document coverage, retrieval and answer generation separately.",
+      "task": "Submit a launch review with quality gates, monitoring and a response for unsupported products.",
+      "solution": "Report per-product results and evidence coverage. Withhold unverified answers for the new product, route them to support and rerun a held-out evaluation after indexing current material."
+    }
+  ]
+}
