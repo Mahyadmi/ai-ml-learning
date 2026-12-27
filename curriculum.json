@@ -28,7 +28,33 @@
       "case": "Of 200 support tickets, 180 are routine. A classifier achieves 89% accuracy.",
       "diagnosis": "Always predicting routine already achieves 90%. Accuracy alone hides performance on urgent cases.",
       "task": "Define a target, three legitimate inputs and a baseline for ticket routing.",
-      "solution": "Predict urgency from opening text, product and reported impact. Compare with the routine-only rule and measure missed urgent tickets."
+      "solution": "Predict urgency from opening text, product and reported impact. Compare with the routine-only rule and measure missed urgent tickets.",
+      "guide": {
+        "explanation": "A model learns a pattern from features to a target. Before you praise it, compare it with the simplest possible guess. With 180 routine tickets out of 200, always saying \"routine\" is already 90% right.",
+        "table": {
+          "headings": [
+            "Model",
+            "Accuracy",
+            "Urgent tickets found"
+          ],
+          "rows": [
+            [
+              "Always routine",
+              "90%",
+              "0 of 20"
+            ],
+            [
+              "Classifier",
+              "89%",
+              "Not shown, so ask"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Judging by accuracy when one group is rare. Look at how many urgent tickets were caught.",
+        "question": "Your model is 89% accurate. Is that good?",
+        "answer": "Only compared with a baseline. If 90% of cases belong to one class, it's worse than guessing. I'd look at precision and recall for the class we care about."
+      }
     },
     {
       "week": 2,
@@ -54,7 +80,34 @@
       "case": "Prices are 10, 12, 14, 500 and one missing value.",
       "diagnosis": "The mean is pulled towards 500. A median-based replacement is more robust if the gap is appropriate to fill.",
       "task": "Calculate the observed median and explain where to fit the replacement rule.",
-      "solution": "The median is 13. Fit on training data and reuse that value for validation. Investigate whether missingness itself carries information."
+      "solution": "The median is 13. Fit on training data and reuse that value for validation. Investigate whether missingness itself carries information.",
+      "guide": {
+        "explanation": "Look at the data before changing it. The median copes with one extreme value, while the mean does not. Work out fill-in values from the training data only.",
+        "table": {
+          "headings": [
+            "Method",
+            "Fills the gap with"
+          ],
+          "rows": [
+            [
+              "Mean of 10, 12, 14, 500",
+              "134"
+            ],
+            [
+              "Median",
+              "13"
+            ],
+            [
+              "Leave blank and add a flag",
+              "Unknown, but recorded"
+            ]
+          ]
+        },
+        "example": "from sklearn.impute import SimpleImputer\nimp = SimpleImputer(strategy=\"median\", add_indicator=True)\nX_train = imp.fit_transform(X_train)\nX_test = imp.transform(X_test)",
+        "mistake": "Deleting 500 because it looks odd. Check whether it is a typing error or a real expensive item.",
+        "question": "How do you handle missing values?",
+        "answer": "I first ask why they're missing. For numbers I often use the median from the training set and add a flag. If most of a column is missing, I'd consider dropping it."
+      }
     },
     {
       "week": 3,
@@ -80,7 +133,18 @@
       "case": "A ticket classifier uses the final resolution note as an input. It performs almost perfectly offline.",
       "diagnosis": "The note exists only after resolution. Removing it restores the correct prediction boundary.",
       "task": "Sketch a Python split for 1,000 chronologically ordered tickets with a final untouched period.",
-      "solution": "Use train = rows[:700], validation = rows[700:850] and test = rows[850:]. Remove future-only fields and inspect users duplicated across periods."
+      "solution": "Use train = rows[:700], validation = rows[700:850] and test = rows[850:]. Remove future-only fields and inspect users duplicated across periods.",
+      "guide": {
+        "explanation": "Train on one part, make choices with a second, and use the third once at the end. Leakage is when the model sees something it would not have at prediction time, such as the resolution note of a ticket that is still open.",
+        "table": {
+          "headings": [],
+          "rows": []
+        },
+        "example": "from sklearn.model_selection import train_test_split\nX_tmp, X_test, y_tmp, y_test = train_test_split(\n    X, y, test_size=0.2, stratify=y, random_state=42)\nX_train, X_val, y_train, y_val = train_test_split(\n    X_tmp, y_tmp, test_size=0.25, stratify=y_tmp, random_state=42)",
+        "mistake": "Splitting at random when the data is ordered in time. The model then learns from the future. Train on older data and test on newer data.",
+        "question": "Your model is nearly perfect. What do you suspect?",
+        "answer": "Leakage. I'd check every feature and ask whether we'd have it at the moment of prediction. I'd also look for the same record in both training and test."
+      }
     },
     {
       "week": 4,
@@ -106,7 +170,48 @@
       "case": "Actual durations are 10, 20 and 30 minutes. Predictions are 12, 18 and 36.",
       "diagnosis": "Residuals are −2, 2 and −6. The last case contributes 36 of the 44 squared-error units.",
       "task": "Calculate MAE and compare with predicting 20 minutes every time.",
-      "solution": "Model MAE is 10/3 or 3.33 minutes. The constant baseline gives 20/3 or 6.67. Check performance on a larger independent period."
+      "solution": "Model MAE is 10/3 or 3.33 minutes. The constant baseline gives 20/3 or 6.67. Check performance on a larger independent period.",
+      "guide": {
+        "explanation": "A residual is the actual value minus the prediction. Mean absolute error is easy to explain, because it uses the same unit. Squared error punishes one large mistake more.",
+        "table": {
+          "headings": [
+            "Actual",
+            "Predicted",
+            "Error",
+            "Squared"
+          ],
+          "rows": [
+            [
+              "10",
+              "12",
+              "2",
+              "4"
+            ],
+            [
+              "20",
+              "18",
+              "2",
+              "4"
+            ],
+            [
+              "30",
+              "36",
+              "6",
+              "36"
+            ],
+            [
+              "Average",
+              "",
+              "MAE 3.33",
+              "MSE 14.67, RMSE 3.83"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Reporting an error without the scale. Being 3 minutes out is fine for a 3-hour job and poor for a 5-minute one.",
+        "question": "When do you use MAE and when RMSE?",
+        "answer": "MAE when every minute of error matters equally and I need to explain it simply. RMSE when large mistakes are much worse. I often report both."
+      }
     },
     {
       "week": 5,
@@ -132,7 +237,38 @@
       "case": "A review model flags 50 records. Forty are genuine and another ten genuine cases are missed.",
       "diagnosis": "Precision is 40/50. Recall is also 40/50 here, but the denominators describe different groups.",
       "task": "Lowering the threshold adds five genuine cases and 15 false alarms. Recalculate both measures.",
-      "solution": "Precision becomes 45/70 or 64.3%. Recall becomes 45/50 or 90%. Compare the additional review cost with the five recovered cases."
+      "solution": "Precision becomes 45/70 or 64.3%. Recall becomes 45/50 or 90%. Compare the additional review cost with the five recovered cases.",
+      "guide": {
+        "explanation": "Precision asks \"of those I flagged, how many were right?\" Recall asks \"of the real ones, how many did I find?\" Moving the threshold usually raises one and lowers the other.",
+        "table": {
+          "headings": [
+            "Measure",
+            "Sum",
+            "Result"
+          ],
+          "rows": [
+            [
+              "Precision",
+              "40 ÷ 50",
+              "80%"
+            ],
+            [
+              "Recall",
+              "40 ÷ (40 + 10)",
+              "80%"
+            ],
+            [
+              "F1",
+              "Combines both",
+              "80%"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Leaving the threshold at 0.5 without thinking. If a miss is expensive, lower it and accept more false alarms.",
+        "question": "Which matters more, precision or recall?",
+        "answer": "It depends on the cost of each mistake. For fraud checks I'd want high recall, because misses are expensive. For blocking customers automatically I'd want high precision."
+      }
     },
     {
       "week": 6,
@@ -158,7 +294,36 @@
       "case": "A deep tree scores 100% in training and 70% in validation. A shallower tree scores 88% and 83%.",
       "diagnosis": "The smaller training gap and higher validation score favour the shallow tree under this split.",
       "task": "Design a comparison that respects repeated records from one customer.",
-      "solution": "Keep each customer within one fold, apply identical preprocessing and compare fold averages and variation. Reserve the final test set until selection ends."
+      "solution": "Keep each customer within one fold, apply identical preprocessing and compare fold averages and variation. Reserve the final test set until selection ends.",
+      "guide": {
+        "explanation": "A model that scores 100% in training and 70% in validation has learned the answers by heart. The simpler model with 88% and 83% is better, because it does well on data it has not seen.",
+        "table": {
+          "headings": [
+            "Model",
+            "Training",
+            "Validation",
+            "Gap"
+          ],
+          "rows": [
+            [
+              "Deep tree",
+              "100%",
+              "70%",
+              "30 points"
+            ],
+            [
+              "Shallow tree",
+              "88%",
+              "83%",
+              "5 points"
+            ]
+          ]
+        },
+        "example": "from sklearn.model_selection import cross_val_score\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=4, random_state=42)\nprint(cross_val_score(model, X_train, y_train, cv=5).mean())",
+        "mistake": "Trying many settings and checking the test set each time. It slowly becomes a second training set. Use validation for choices.",
+        "question": "What is overfitting and how do you reduce it?",
+        "answer": "The model learns noise and does badly on new data. I'd use a simpler model, regularisation, more data or early stopping, and check with cross-validation."
+      }
     },
     {
       "week": 7,
@@ -184,7 +349,42 @@
       "case": "A unit receives inputs 2 and 3, weights 1 and −1 and bias 0.5.",
       "diagnosis": "The weighted total is −0.5. ReLU clips negative totals to zero.",
       "task": "Change the bias to 2, calculate ReLU and the squared loss against target 3.",
-      "solution": "The new total is 1 and the activation is 1. Squared loss is 4. One example cannot establish generalisation."
+      "solution": "The new total is 1 and the activation is 1. Squared loss is 4. One example cannot establish generalisation.",
+      "guide": {
+        "explanation": "A unit multiplies each input by a weight, adds them up with a bias, and passes the result through an activation. Training changes the weights a little at a time to lower the loss.",
+        "table": {
+          "headings": [
+            "Step",
+            "Value"
+          ],
+          "rows": [
+            [
+              "2 × 1",
+              "2"
+            ],
+            [
+              "3 × −1",
+              "−3"
+            ],
+            [
+              "Add bias 0.5",
+              "−0.5"
+            ],
+            [
+              "After ReLU",
+              "0"
+            ],
+            [
+              "After sigmoid",
+              "About 0.38"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Using a learning rate that is too high. The loss jumps about or grows. If it falls very slowly, the rate is too low.",
+        "question": "Explain a neural network simply.",
+        "answer": "It's many small calculations in layers. Each one weighs its inputs and passes a number on. During training we compare the output with the right answer and adjust the weights to reduce the error."
+      }
     },
     {
       "week": 8,
@@ -210,7 +410,38 @@
       "case": "A fictional 8,000-token budget contains 1,000 instruction tokens and 6,500 document tokens.",
       "diagnosis": "Only 500 remain under the shared budget assumption. A requested 1,500-token answer would not fit.",
       "task": "Design a budget with 1,500 tokens reserved for the answer and 500 for overhead.",
-      "solution": "Keep 1,000 instruction tokens and at most 5,000 document tokens. Select relevant passages and check the actual model limits."
+      "solution": "Keep 1,000 instruction tokens and at most 5,000 document tokens. Select relevant passages and check the actual model limits.",
+      "guide": {
+        "explanation": "A language model reads and writes tokens, which are pieces of words. Everything has to share the context window: your instructions, the documents and the answer.",
+        "table": {
+          "headings": [
+            "Part",
+            "Tokens"
+          ],
+          "rows": [
+            [
+              "Budget",
+              "8,000"
+            ],
+            [
+              "Instructions",
+              "1,000"
+            ],
+            [
+              "Documents",
+              "6,500"
+            ],
+            [
+              "Left for the answer",
+              "500"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Filling the window with documents. The answer is cut off, and important text gets lost among the rest. Send only the relevant parts.",
+        "question": "Why do language models make things up?",
+        "answer": "They predict likely text and don't check facts. I'd give them the source text, ask for quotes or references, allow \"I don't know\", and test the answers."
+      }
     },
     {
       "week": 9,
@@ -236,7 +467,38 @@
       "case": "Three passages score 0.82, 0.91 and 0.60. Only the first contains the current policy.",
       "diagnosis": "The highest similarity is not proof of correctness. Check source date and authority alongside relevance.",
       "task": "Rank the passages and decide whether top one or top two includes the answer.",
-      "solution": "Top one retrieves the second passage only. Top two also includes the first. Evaluate whether a freshness filter improves retrieval on other questions."
+      "solution": "Top one retrieves the second passage only. Top two also includes the first. Evaluate whether a freshness filter improves retrieval on other questions.",
+      "guide": {
+        "explanation": "An embedding turns text into numbers, so that similar meanings sit close together. Search finds the closest passages. Close does not mean correct or current.",
+        "table": {
+          "headings": [
+            "Passage",
+            "Score",
+            "Current policy?"
+          ],
+          "rows": [
+            [
+              "1",
+              "0.82",
+              "Yes"
+            ],
+            [
+              "2",
+              "0.91",
+              "No, an old version"
+            ],
+            [
+              "3",
+              "0.60",
+              "No"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Taking only the top result. Here the best score is an old document. Filter by date or status first, then rank.",
+        "question": "How does semantic search differ from keyword search?",
+        "answer": "Keyword search matches the words. Semantic search matches the meaning, so \"time off\" can find \"annual leave\". Many systems combine both, because exact codes and names still need keywords."
+      }
     },
     {
       "week": 10,
@@ -262,7 +524,43 @@
       "case": "A handbook assistant cites a paragraph that contains the topic but omits the requested deadline.",
       "diagnosis": "A related citation does not support the deadline. Retrieve adjacent sections and check for explicit evidence.",
       "task": "Design a three-question test covering supported, outdated and missing evidence.",
-      "solution": "Require a cited deadline for supported evidence, prefer the current version when records conflict and report missing evidence without inventing a date."
+      "solution": "Require a cited deadline for supported evidence, prefer the current version when records conflict and report missing evidence without inventing a date.",
+      "guide": {
+        "explanation": "RAG looks up relevant text and gives it to the model with the question. Test the two halves separately: did it find the right passage, and did the answer stay true to it?",
+        "table": {
+          "headings": [
+            "Failure",
+            "Where",
+            "Fix"
+          ],
+          "rows": [
+            [
+              "Right document not found",
+              "Retrieval",
+              "Better chunks, filters or hybrid search"
+            ],
+            [
+              "Found, but the detail is missing",
+              "Chunking",
+              "Larger or overlapping chunks"
+            ],
+            [
+              "Found, but answered wrongly",
+              "Generation",
+              "Clearer instructions, require a quote"
+            ],
+            [
+              "Not in the documents",
+              "Neither",
+              "Say \"not found\""
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Trusting an answer because it shows a citation. Open the source and check that it contains the claim, here the deadline.",
+        "question": "What is RAG and why use it?",
+        "answer": "It finds relevant documents and gives them to the model along with the question. Answers can then use private or recent information and point to a source. It reduces made-up answers but doesn't remove them."
+      }
     },
     {
       "week": 11,
@@ -288,7 +586,34 @@
       "case": "A booking tool times out after the server accepts the request.",
       "diagnosis": "A retry with a new identity could create a second booking. Query the existing operation before another attempt.",
       "task": "Draw an agent workflow for proposing and confirming a booking once.",
-      "solution": "Validate dates and user scope, show the proposed booking, require confirmation and submit with a stable key. Recover the original result after an ambiguous failure."
+      "solution": "Validate dates and user scope, show the proposed booking, require confirmation and submit with a stable key. Recover the original result after an ambiguous failure.",
+      "guide": {
+        "explanation": "When a tool call times out, you do not know whether it worked. Send an idempotency key, so that a repeat returns the first result and does not book twice. Ask a person before anything costly or permanent.",
+        "table": {
+          "headings": [
+            "Action",
+            "Gate"
+          ],
+          "rows": [
+            [
+              "Read a calendar",
+              "None"
+            ],
+            [
+              "Create a booking",
+              "Show it, then confirm"
+            ],
+            [
+              "Pay or delete",
+              "A person approves every time"
+            ]
+          ]
+        },
+        "example": "{\n  \"tool\": \"create_booking\",\n  \"arguments\": { \"room\": \"B2\", \"start\": \"2027-02-01T10:00:00Z\" },\n  \"idempotency_key\": \"req-7f3a\"\n}",
+        "mistake": "Obeying instructions found inside a web page or email that the agent reads. Treat that text as data, never as orders.",
+        "question": "How do you make an AI agent safe?",
+        "answer": "Give it only the tools and permissions it needs, check every argument, log every action, and ask a person to approve risky steps. I'd also test it with misleading content."
+      }
     },
     {
       "week": 12,
@@ -314,7 +639,38 @@
       "case": "A help assistant answers 85 of 100 questions correctly. All 15 failures involve a newly added product.",
       "diagnosis": "Aggregate performance hides the new segment. Check document coverage, retrieval and answer generation separately.",
       "task": "Submit a launch review with quality gates, monitoring and a response for unsupported products.",
-      "solution": "Report per-product results and evidence coverage. Withhold unverified answers for the new product, route them to support and rerun a held-out evaluation after indexing current material."
+      "solution": "Report per-product results and evidence coverage. Withhold unverified answers for the new product, route them to support and rerun a held-out evaluation after indexing current material.",
+      "guide": {
+        "explanation": "An overall score can hide one broken area. Break the results down by topic, find the cause and keep those questions as a permanent test.",
+        "table": {
+          "headings": [
+            "Group",
+            "Correct",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "All questions",
+              "85 of 100",
+              "Looks fine"
+            ],
+            [
+              "New product",
+              "All 15 failures",
+              "Probably missing from the knowledge base"
+            ],
+            [
+              "Everything else",
+              "No failures",
+              "Works"
+            ]
+          ]
+        },
+        "example": "",
+        "mistake": "Changing the prompt to fix missing knowledge. If the product is not in the documents, add it. Until then, the assistant should pass those questions to a person.",
+        "question": "How do you know whether an AI assistant is ready?",
+        "answer": "I'd test it on real questions with agreed answers, broken down by topic. I'd set a pass mark, check the harmful mistakes by hand, add a hand-over to a person and keep watching after launch."
+      }
     }
   ]
 }
